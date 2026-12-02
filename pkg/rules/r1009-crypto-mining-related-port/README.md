@@ -5,7 +5,7 @@
 | Severity | Low |
 | MITRE Tactic | Command and Control (TA0011) |
 | MITRE Technique | Application Layer Protocol (T1071) |
-| Platforms | Host, Kubernetes, ECS |
+| Platforms | Host, Kubernetes, ECS, Container |
 | Requires Application Profile | No (uses Network Neighborhood) |
 
 ## Description

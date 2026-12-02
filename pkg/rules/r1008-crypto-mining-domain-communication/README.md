@@ -5,7 +5,7 @@
 | Severity | Critical |
 | MITRE Tactic | Command and Control (TA0011) |
 | MITRE Technique | Application Layer Protocol: DNS (T1071.004) |
-| Platforms | Host, Kubernetes, ECS |
+| Platforms | Host, Kubernetes, ECS, Container |
 | Requires Application Profile | No |
 
 ## Description

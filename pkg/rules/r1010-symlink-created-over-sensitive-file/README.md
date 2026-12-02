@@ -5,7 +5,7 @@
 | Severity | Medium |
 | MITRE Tactic | Credential Access (TA0006) |
 | MITRE Technique | Data from Local System (T1005) |
-| Platforms | Host, Kubernetes, ECS |
+| Platforms | Host, Kubernetes, ECS, Container |
 | Requires Application Profile | Optional |
 
 ## Description
