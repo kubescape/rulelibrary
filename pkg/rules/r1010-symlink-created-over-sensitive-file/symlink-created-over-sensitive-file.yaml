@@ -30,6 +30,7 @@ spec:
       tags:
         - "context:kubernetes"
         - "context:host"
+        - "context:container"
         - "anomaly"
         - "symlink"
         - "applicationprofile"

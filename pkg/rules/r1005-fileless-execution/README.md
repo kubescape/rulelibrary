@@ -5,7 +5,7 @@
 | Severity | High |
 | MITRE Tactic | Defense Evasion (TA0005) |
 | MITRE Technique | Process Injection (T1055) |
-| Platforms | Host, Kubernetes, ECS |
+| Platforms | Host, Kubernetes, ECS, Container |
 | Requires Application Profile | No |
 
 ## Description

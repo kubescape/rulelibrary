@@ -5,7 +5,7 @@
 | Severity | High |
 | MITRE Tactic | Execution (TA0002) |
 | MITRE Technique | Command and Scripting Interpreter (T1059) |
-| Platforms | Host, Kubernetes, ECS |
+| Platforms | Host, Kubernetes, ECS, Container |
 | Requires Application Profile | No |
 
 ## Description
