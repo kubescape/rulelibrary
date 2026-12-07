@@ -25,6 +25,103 @@ import (
 func recordedExecs() []v1beta1.ExecCalls {
 	return []v1beta1.ExecCalls{
 		{Path: "/usr/bin/curl", Args: []string{"/usr/bin/curl", "--fail", "https://api.internal/health"}},
+		{Path: "/usr/bin/readlink", Args: []string{"/usr/bin/readlink", "-f", "/proc/self/exe"}},
+		{Path: "/usr/local/bin/python3.11", Args: []string{"python3.11", "/app/main.py"}},
+	}
+}
+
+// evaluate runs the rule expression against one exec event.
+func evaluate(t *testing.T, comm, exePath string, args []string) bool {
+	t.Helper()
+	ruleSpec, err := common.LoadRuleFromYAML("unexpected-process-arguments.yaml")
+	if err != nil {
+		t.Fatalf("Failed to load rule: %v", err)
+	}
+	celEngine, err := celengine.NewCEL(newObjCacheWithProfile(), config.Config{
+		CelConfigCache: cache.FunctionCacheConfig{
+			MaxSize: 1000,
+			TTL:     1 * time.Microsecond,
+		},
+	})
+	if err != nil {
+		t.Fatalf("Failed to create CEL engine: %v", err)
+	}
+	e := &utils.StructEvent{
+		Args:        args,
+		Comm:        comm,
+		Container:   "test",
+		ContainerID: "test",
+		EventType:   utils.ExecveEventType,
+		ExePath:     exePath,
+		Pcomm:       "bash",
+		Pid:         1234,
+	}
+	time.Sleep(1 * time.Millisecond)
+	triggered, err := celEngine.EvaluateRule(&events.EnrichedEvent{Event: e}, ruleSpec.Rules[0].Expressions.RuleExpression)
+	if err != nil {
+		t.Fatalf("Failed to evaluate rule: %v", err)
+	}
+	return triggered
+}
+
+// TestR0040WatchedProgramsOnly pins the comm gate: a profiled program outside
+// the watched set stays silent with new arguments, and a versioned
+// interpreter name is watched.
+func TestR0040WatchedProgramsOnly(t *testing.T) {
+	if evaluate(t, "readlink", "/usr/bin/readlink", []string{"/usr/bin/readlink", "-f", "/proc/4242/exe"}) {
+		t.Errorf("readlink is not a watched program; new arguments must not fire")
+	}
+	if !evaluate(t, "python3.11", "/usr/local/bin/python3.11", []string{"python3.11", "-c", "import os; os.system('id')"}) {
+		t.Errorf("python3.11 matches the interpreter pattern; new arguments must fire")
+	}
+	if evaluate(t, "python3.11", "/usr/local/bin/python3.11", []string{"python3.11", "/app/main.py"}) {
+		t.Errorf("python3.11 with its recorded argv must stay silent")
+	}
+}
+
+// TestR0040UniqueIDNormalizesDigits pins the digit normalization: each run of
+// up to 16 digits becomes one '#', so argvs that differ only in numbers share a
+// unique id, and other characters are kept.
+func TestR0040UniqueIDNormalizesDigits(t *testing.T) {
+	ruleSpec, err := common.LoadRuleFromYAML("unexpected-process-arguments.yaml")
+	if err != nil {
+		t.Fatalf("Failed to load rule: %v", err)
+	}
+	celEngine, err := celengine.NewCEL(newObjCacheWithProfile(), config.Config{
+		CelConfigCache: cache.FunctionCacheConfig{
+			MaxSize: 1000,
+			TTL:     1 * time.Microsecond,
+		},
+	})
+	if err != nil {
+		t.Fatalf("Failed to create CEL engine: %v", err)
+	}
+	uid := func(args []string) string {
+		e := &utils.StructEvent{
+			Args:        args,
+			Comm:        "sh",
+			Container:   "test",
+			ContainerID: "test",
+			EventType:   utils.ExecveEventType,
+			ExePath:     "/bin/sh",
+			Pid:         1234,
+		}
+		v, err := celEngine.EvaluateExpression(&events.EnrichedEvent{Event: e}, ruleSpec.Rules[0].Expressions.UniqueID)
+		if err != nil {
+			t.Fatalf("Failed to evaluate unique id: %v", err)
+		}
+		return v
+	}
+	a := uid([]string{"/bin/sh", "-c", "readlink -f /proc/1073868/exe"})
+	b := uid([]string{"/bin/sh", "-c", "readlink -f /proc/52/exe"})
+	if a != "sh_/bin/sh_/bin/sh -c readlink -f /proc/#/exe" {
+		t.Fatalf("Unique id evaluation failed: %q", a)
+	}
+	if b != a {
+		t.Fatalf("argvs differing only in a number must share a unique id: %q vs %q", a, b)
+	}
+	if c := uid([]string{"/bin/sh", "-c", "id"}); c == a {
+		t.Fatalf("different commands must not share a unique id: %q", c)
 	}
 }
 
