@@ -27,6 +27,7 @@ func recordedExecs() []v1beta1.ExecCalls {
 		{Path: "/usr/bin/curl", Args: []string{"/usr/bin/curl", "--fail", "https://api.internal/health"}},
 		{Path: "/usr/bin/readlink", Args: []string{"/usr/bin/readlink", "-f", "/proc/self/exe"}},
 		{Path: "/usr/local/bin/python3.11", Args: []string{"python3.11", "/app/main.py"}},
+		{Path: "/usr/local/bin/pip3.11", Args: []string{"pip3.11", "list"}},
 	}
 }
 
@@ -73,6 +74,9 @@ func TestR0040WatchedProgramsOnly(t *testing.T) {
 	}
 	if !evaluate(t, "python3.11", "/usr/local/bin/python3.11", []string{"python3.11", "-c", "import os; os.system('id')"}) {
 		t.Errorf("python3.11 matches the interpreter pattern; new arguments must fire")
+	}
+	if !evaluate(t, "pip3.11", "/usr/local/bin/pip3.11", []string{"pip3.11", "install", "requests"}) {
+		t.Errorf("pip3.11 matches the versioned pip pattern; new arguments must fire")
 	}
 	if evaluate(t, "python3.11", "/usr/local/bin/python3.11", []string{"python3.11", "/app/main.py"}) {
 		t.Errorf("python3.11 with its recorded argv must stay silent")

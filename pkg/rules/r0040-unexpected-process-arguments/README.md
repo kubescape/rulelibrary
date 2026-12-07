@@ -14,7 +14,7 @@ Detects a process whose executable **is** part of the container's learned applic
 
 The rule deliberately stays silent when the path itself is unknown (that is R0001's job) and when the argv vector matches any recorded pattern for that path, so it only adds signal on top of an already-allowed executable.
 
-It watches only the programs attackers drive through their arguments: shells (`sh`, `bash`, `dash`, `ash`, `zsh`, `ksh`, `busybox`), interpreters (`python*`, `perl*`, `php*`, `ruby`, `node`), network tools (`curl`, `wget`, `nc`, `ncat`, `netcat`, `socat`, `telnet`, `tftp`, `ssh`, `scp`, `sftp`), package managers (`apk`, `apt`, `apt-get`, `dpkg`, `pip`, `pip3`, `npm`, `yum`, `dnf`, `microdnf`), cluster and cloud CLIs (`kubectl`, `aws`, `gcloud`, `az`) and `base64` / `openssl`. Any other program with new arguments is ignored.
+It watches only the programs attackers drive through their arguments: shells (`sh`, `bash`, `dash`, `ash`, `zsh`, `ksh`, `busybox`), interpreters (`python`, `perl`, `php`, `ruby` and their versioned names such as `python3.11`, plus `node`), network tools (`curl`, `wget`, `nc`, `ncat`, `netcat`, `socat`, `telnet`, `tftp`, `ssh`, `scp`, `sftp`), package managers (`apk`, `apt`, `apt-get`, `dpkg`, `pip` and its versioned names such as `pip3.11`, `npm`, `yum`, `dnf`, `microdnf`), cluster and cloud CLIs (`kubectl`, `aws`, `gcloud`, `az`) and `base64` / `openssl`. Any other program with new arguments is ignored.
 
 R0040 is a **supporting signal** (`isTriggerAlert: false`). It does not open an incident on its own; it shows up as context inside incidents that other rules open. The payload of an argument-level attack (the child process it starts, the file it reads, the connection it makes) is what the other rules detect, and R0040 explains how that payload was launched.
 
@@ -29,12 +29,12 @@ During the learning window the node agent records, per container, each `exec` ev
 Simplified CEL:
 
 ```
-(comm in [<watched programs>] || comm.matches('^(python|php|perl)[0-9.]+$'))
+(comm in [<watched programs>] || comm.matches('^(python|perl|php|pip|ruby)[0-9.]+$'))
   && ap.was_executed(containerId, parse.get_exec_path(args, comm, exepath))
   && !ap.was_executed_with_args(containerId, parse.get_exec_path(args, comm, exepath), args)
 ```
 
-- The `comm` gate runs first. It is a single set lookup, so every other exec is rejected before the profile is consulted. `comm` is the kernel's name for the running program: for a busybox applet it is the applet (`wget`, `nc`), and for a shebang script it is the script's name, so scripts are not watched.
+- The `comm` gate runs first. The list holds the exact common names and is a single set lookup; the pattern only runs for names not in the list and catches versioned interpreters and `pip`. Every other exec is rejected before the profile is consulted. `comm` is the kernel's name for the running program: for a busybox applet it is the applet (`wget`, `nc`), and for a shebang script it is the script's name, so scripts are not watched.
 
 - The first clause gates on the path being **known** — an unknown path is R0001's domain, not R0040's.
 - `ap.was_executed_with_args` looks the resolved path up in `ExecsByPath` and asks storage's `dynamicpathdetector.MatchExecArgs` whether the runtime argv matches **any** recorded vector for that path. The rule fires only when none match.
