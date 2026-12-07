@@ -29,14 +29,13 @@ During the learning window the node agent records, per container, each `exec` ev
 Simplified CEL:
 
 ```
-(comm in [<watched programs>] || comm.matches('^(python|perl|php|pip|ruby)[0-9.]+$'))
+(comm in [<watched programs>] || comm.matches('^(python|perl|php|pip|ruby)[0-9][0-9.]*$'))
   && ap.was_executed(containerId, parse.get_exec_path(args, comm, exepath))
   && !ap.was_executed_with_args(containerId, parse.get_exec_path(args, comm, exepath), args)
 ```
 
 - The `comm` gate runs first. The list holds the exact common names and is a single set lookup; the pattern only runs for names not in the list and catches versioned interpreters and `pip`. Every other exec is rejected before the profile is consulted. `comm` is the kernel's name for the running program: for a busybox applet it is the applet (`wget`, `nc`), and for a shebang script it is the script's name, so scripts are not watched.
-
-- The first clause gates on the path being **known** — an unknown path is R0001's domain, not R0040's.
+- The profile clause then gates on the path being **known** — an unknown path is R0001's domain, not R0040's.
 - `ap.was_executed_with_args` looks the resolved path up in `ExecsByPath` and asks storage's `dynamicpathdetector.MatchExecArgs` whether the runtime argv matches **any** recorded vector for that path. The rule fires only when none match.
 
 Argument matching uses dedicated sentinels, not shell globbing:
