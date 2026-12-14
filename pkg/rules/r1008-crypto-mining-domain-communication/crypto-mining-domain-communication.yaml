@@ -26,6 +26,7 @@ spec:
       tags:
         - "context:kubernetes"
         - "context:host"
+        - "context:ci"
         - "network"
         - "crypto"
         - "miners"

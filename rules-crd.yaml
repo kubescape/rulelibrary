@@ -379,6 +379,7 @@ spec:
         tags:
           - "context:kubernetes"
           - "context:host"
+          - "context:ci"
           - "exec"
           - "signature"
           - "malicious"
@@ -430,6 +431,7 @@ spec:
         tags:
           - "context:kubernetes"
           - "context:host"
+          - "context:ci"
           - "kmod"
           - "kernel"
           - "module"
@@ -503,6 +505,7 @@ spec:
         tags:
           - "context:kubernetes"
           - "context:host"
+          - "context:ci"
           - "fileless"
           - "execution"
           - "malicious"
@@ -552,6 +555,7 @@ spec:
         tags:
           - "context:kubernetes"
           - "context:container"
+          - "context:ci"
           - "crypto"
           - "miners"
           - "malicious"
@@ -574,6 +578,7 @@ spec:
         tags:
           - "context:kubernetes"
           - "context:host"
+          - "context:ci"
           - "network"
           - "crypto"
           - "miners"
@@ -705,6 +710,7 @@ spec:
         tags:
           - "context:kubernetes"
           - "context:host"
+          - "context:ci"
           - "process"
           - "malicious"
       - name: "Unexpected io_uring Operation Detected"

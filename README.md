@@ -69,6 +69,7 @@ The `tags` list includes machine-readable `context:*` labels that help agents de
 | `context:host` | The behavior is meaningful from the host's point of view, such as host processes or host-mounted resources. |
 | `context:container` | The behavior is meaningful at the container boundary regardless of orchestrator. Use this for rules that should run for Kubernetes, ECS, or standalone container agents. |
 | `context:kubernetes` | The rule is valid in Kubernetes deployments. Keep this tag on container rules for backward compatibility with older agents, and use it by itself for Kubernetes-specific signals such as `kubectl exec`, `port-forward`, or service-account behavior. |
+| `context:ci` | The rule should run on a CI runner (the agent's `ci` context). An agent in that context matches only this tag, so add it next to the rule's other context tags when the behavior is meaningful on a runner. |
 
 Examples:
 
