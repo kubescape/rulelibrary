@@ -26,5 +26,6 @@ spec:
       tags:
         - "context:kubernetes"
         - "context:host"
+        - "context:ci"
         - "process"
         - "malicious"
