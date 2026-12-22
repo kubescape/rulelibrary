@@ -23,7 +23,11 @@ constraint to skip CEL evaluation for unrelated admission events.
 ## Alert content
 
 - **Message:** `Exec to pod: <name> in namespace <ns> by <username>`
-- **UniqueID:** `<namespace>/<name>` — suitable for downstream deduplication.
+- **UniqueID:** `<namespace>/<name>/<username>` — suitable for downstream
+  deduplication. Repeated execs by one user into the same pod share an ID;
+  execs by different users do not, so routine execs by a controller's service
+  account cannot hide a person's exec into the same pod. Users who share one
+  Kubernetes identity share an ID.
 
 ## MITRE
 
