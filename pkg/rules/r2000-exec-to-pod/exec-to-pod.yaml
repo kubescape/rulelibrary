@@ -13,7 +13,7 @@ spec:
       description: "Detects exec operations on pods via the Kubernetes admission webhook (PodExecOptions CONNECT)"
       expressions:
         message: "'Exec to pod: ' + event.Name + ' in namespace ' + event.Namespace + ' by ' + event.UserInfo.Username"
-        uniqueId: "event.Namespace + '/' + event.Name"
+        uniqueId: "event.Namespace + '/' + event.Name + '/' + event.UserInfo.Username"
         ruleExpression:
           - eventType: "k8s-admission"
             expression: 'event.Kind == "PodExecOptions"'
